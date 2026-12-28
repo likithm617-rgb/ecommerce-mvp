@@ -1,0 +1,33 @@
+﻿name: CI
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ecommerce_mvp
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Init schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d ecommerce_mvp -f sql/init.sql
+      - name: Run pytest
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/ecommerce_mvp
+          SECRET_KEY: ci-test-secret-key-not-for-prod
+        run: python -m pytest -v
