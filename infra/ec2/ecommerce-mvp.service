@@ -1,0 +1,14 @@
+﻿[Unit]
+Description=ecommerce-mvp Waitress WSGI Server
+After=network.target postgresql.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/ecommerce-mvp
+EnvironmentFile=/opt/ecommerce-mvp/.env
+ExecStart=/opt/ecommerce-mvp/.venv/bin/waitress-serve --listen=127.0.0.1:8000 wsgi:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
